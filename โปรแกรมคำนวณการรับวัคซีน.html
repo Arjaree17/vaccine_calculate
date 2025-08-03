@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>คำนวณอายุและวัคซีนเด็กสำหรับเจ้าหน้าที่รพสต</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            padding: 2em;
+            background-color: #f0f9ff;
+            color: #333;
+            max-width: 500px;
+            margin: auto;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 0.5em;
+        }
+        input, button {
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 1em;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .result {
+            margin-top: 20px;
+            background: #ffffff;
+            padding: 1em;
+            border-radius: 5px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+        ul {
+            padding-left: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <h1>คำนวณอายุและวัคซีนเด็กสำหรับเจ้าหน้าที่รพ.สต.บ้านทุ่งอินทรีย์</h1>
+    <label for="birthdate">📅 กรอกวันเกิดของเด็ก:</label>
+    <input type="date" id="birthdate">
+    <button onclick="calculate()">คำนวณ</button>
+
+    <div class="result" id="output"></div>
+
+    <script>
+        function calculate() {
+            const birthdate = new Date(document.getElementById("birthdate").value);
+            if (!birthdate.getTime()) {
+                document.getElementById("output").innerHTML = "<p style='color:red;'>กรุณาเลือกวันเกิดให้ถูกต้อง</p>";
+                return;
+            }
+
+            const today = new Date();
+            let years = today.getFullYear() - birthdate.getFullYear();
+            let months = today.getMonth() - birthdate.getMonth();
+            let days = today.getDate() - birthdate.getDate();
+
+            if (days < 0) {
+                months -= 1;
+                days += 30;
+            }
+            if (months < 0) {
+                years -= 1;
+                months += 12;
+            }
+
+            const totalMonths = years * 12 + months;
+
+            const schedule = {
+                0: ["BCG", "ตับอักเสบบี เข็ม 1"],
+                2: ["DTP เข็ม 1", "IPV เข็ม 1", "Hib เข็ม 1", "ตับอักเสบบี เข็ม 2", "Rotavirus เข็ม 1"],
+                4: ["DTP เข็ม 2", "IPV เข็ม 2", "Hib เข็ม 2", "Rotavirus เข็ม 2"],
+                6: ["DTP เข็ม 3", "Hib เข็ม 3", "ตับอักเสบบี เข็ม 3", "Rotavirus เข็ม 3 หากได้ Rotarixแล้วไม่ต้องให้", "Influenza (เริ่มให้ได้)"],
+                9: ["MMR เข็ม 1 รับอายุ 9 เดือน"],
+                12: ["ไข้สมองอักเสบเจอี เข็ม 2 รับอายุ 1 ปี"],
+                18: ["DTP เข็มกระตุ้น", "opv กระตุ้น", "MMR เข็ม 2 รับอายุ 1ปีครึ่ง"],
+                30: ["ไข้สมองอักเสบเจอี เข็มกระตุ้น รับอายุ 2ปีครึ่ง"],
+                48: ["DTP เข็มกระตุ้น", "opv กระตุ้น รับอายุ 4 ปี"]
+            };
+
+            let vaccines = [];
+            let dueMonth = null;
+
+            for (const month in schedule) {
+                if (parseInt(month) >= totalMonths) {
+                    vaccines = schedule[month];
+                    dueMonth = parseInt(month);
+                    break;
+                }
+            }
+
+            let output = `<p>🧒 อายุของเด็กคือ: <strong>${years} ปี ${months} เดือน ${days} วัน</strong></p>`;
+
+            if (vaccines.length > 0) {
+                output += `<p>💉 วัคซีนที่ควรได้ตามกำหนด:</p><ul>`;
+                vaccines.forEach(v => output += `<li>✅ ${v}</li>`);
+                output += `</ul>`;
+
+                // คำนวณวันครบกำหนด
+                let dueDate = new Date(birthdate);
+                dueDate.setMonth(dueDate.getMonth() + dueMonth);
+                const dueStr = dueDate.toLocaleDateString("th-TH", {
+                    year: 'numeric', month: 'long', day: 'numeric'
+                });
+
+                output += `<p>📅 <strong>กำหนดฉีดวัคซีน:</strong> ${dueStr}</p>`;
+            } else {
+                output += `<p>✅ ไม่มีวัคซีนที่ต้องได้รับในช่วงอายุนี้</p>`;
+            }
+
+            document.getElementById("output").innerHTML = output;
+        }
+    </script>
+</body>
+</html>
